@@ -1,0 +1,183 @@
+WORDNET PYTHON - COMPLETE DETAILS
+=================================
+
+1) What is implemented
+----------------------
+This project implements the Princeton WordNet assignment in Python:
+
+1. SAP (Shortest Ancestral Path)
+   - File: src/sap.py
+   - Finds:
+     - shortest ancestral path length
+     - common ancestor in that shortest path
+   - Supports:
+     - single vertex queries
+     - subset (multiple source) queries
+
+2. WordNet
+   - File: src/wordnet.py
+   - Reads:
+     - synsets file
+     - hypernyms file
+   - Builds:
+     - noun -> synset-id set index
+     - graph of synset hypernym relations
+   - Validates graph is a rooted DAG:
+     - no cycle
+     - exactly one root (one node with no outgoing edges)
+   - Exposes:
+     - nouns()
+     - is_noun(word)
+     - distance(noun_a, noun_b)
+     - sap(noun_a, noun_b)
+
+3. Outcast
+   - File: src/outcast.py
+   - For a list of nouns, computes total distance from each noun to all others
+   - Returns the noun with maximum total distance
+
+
+2) Input file format (very important)
+-------------------------------------
+A) synsets.txt format (CSV):
+   id,synset,gloss
+
+Example line:
+   3,cat feline,small domesticated carnivorous mammal
+
+Meaning:
+   - id = 3
+   - synset words = "cat feline"
+   - gloss = description text
+
+B) hypernyms.txt format (CSV):
+   id,hypernym_id_1,hypernym_id_2,...
+
+Example line:
+   3,2
+
+Meaning:
+   - synset 3 has hypernym synset 2
+
+If line is just:
+   0
+it means synset 0 has no hypernym (possible root).
+
+
+3) Required rules this code enforces
+------------------------------------
+1. Constructor arguments must not be None.
+2. Synset IDs must be contiguous from 0..N-1.
+3. Hypernym IDs must be valid IDs.
+4. Graph must be rooted DAG:
+   - no cycle
+   - exactly one root
+5. WordNet distance/sap nouns must exist in WordNet.
+6. SAP vertex inputs must be valid and in range.
+7. SAP iterable inputs must not be None and must not contain None.
+
+
+4) Time complexity (high-level)
+-------------------------------
+SAP query (length/ancestor):
+   O(V + E) using BFS from both source sets.
+
+WordNet distance/sap:
+   Uses SAP subset query over noun synset-id sets.
+   Also O(V + E) per query in worst case.
+
+Space:
+   O(V + E) for graph plus noun/synset maps.
+
+
+5) How it works in simple English
+---------------------------------
+Think of WordNet as a family tree of meanings.
+
+- A synset is a node (example: "cat feline").
+- A hypernym edge points to a more general meaning
+  (example: cat -> mammal -> animal -> entity).
+
+When you ask distance(cat, dog):
+1. Find all synset IDs for "cat".
+2. Find all synset IDs for "dog".
+3. Run BFS upward from all cat IDs and all dog IDs.
+4. Find a common ancestor with smallest total steps.
+5. That minimum step count is the distance.
+6. That common ancestor synset is SAP answer.
+
+
+6) Simple example
+-----------------
+Sample data used here:
+   cat -> mammal -> animal -> entity
+   dog -> mammal -> animal -> entity
+   table -> furniture -> entity
+
+distance(cat, dog):
+   cat -> mammal (1 step)
+   dog -> mammal (1 step)
+   total = 2
+So:
+   distance(cat, dog) = 2
+   sap(cat, dog) = mammal
+
+Outcast in [cat, dog, table]:
+   - cat is close to dog
+   - table is far from both cat and dog
+So outcast is:
+   table
+
+
+7) Real-world style example (simple English)
+---------------------------------------------
+Imagine these words:
+   "car", "bus", "bicycle", "banana"
+
+In WordNet-style meaning graph:
+   car, bus, bicycle are all transport-related.
+   banana is food-related.
+
+If you compute outcast([car, bus, bicycle, banana]):
+   banana usually has the largest total semantic distance
+   from the transport words.
+So outcast likely becomes:
+   banana
+
+
+8) How to run
+-------------
+A) Run main example:
+python3 scripts/run_wordnet.py \
+  --synsets data/synsets_sample.txt \
+  --hypernyms data/hypernyms_sample.txt \
+  --noun-a cat \
+  --noun-b dog \
+  --outcast cat dog table
+
+B) Run quick correctness self-tests:
+python3 scripts/self_test.py
+
+Expected self-test output:
+   All self-tests passed.
+
+
+9) Using full Coursera files
+----------------------------
+When you download full assignment files, run:
+
+python3 scripts/run_wordnet.py \
+  --synsets <path-to-synsets.txt> \
+  --hypernyms <path-to-hypernyms.txt> \
+  --noun-a bird \
+  --noun-b worm \
+  --outcast horse zebra cat bear table
+
+Replace nouns with any valid nouns from your synsets file.
+
+
+10) Notes
+---------
+- This is Python implementation of assignment logic.
+- Princeton submission usually expects Java classes for grading portal.
+- If you need, this same project can be mirrored in Java API style too.

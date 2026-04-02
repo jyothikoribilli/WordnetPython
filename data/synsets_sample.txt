@@ -1,0 +1,7 @@
+0,entity,that which is perceived or known to have its own distinct existence
+1,animal fauna,a living organism that feeds on organic matter
+2,mammal,a warm-blooded vertebrate animal
+3,cat feline,small domesticated carnivorous mammal
+4,dog canine,domesticated carnivorous mammal
+5,furniture,objects that support human activities
+6,table,flat top supported by one or more legs
